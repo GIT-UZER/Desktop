@@ -1,0 +1,28 @@
+{
+  "name": "Windows Cloud PC (real Windows 10)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "portsAttributes": {
+    "3389": {
+      "label": "RDP (Chromebooks have no RDP client)",
+      "onAutoForward": "silent"
+    },
+    "8006": {
+      "label": "Windows desktop (browser client)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "bash ./start-windows.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}
