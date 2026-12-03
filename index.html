@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cloud PC — Windows 10 in your browser</title>
 <style>
-:root{--bg:#080b11;--p:#0e1420;--l:#1d2736;--i:#d6e0ec;--d:#7b8a9e;--a:#4cc2ff;--g:#5bd98a}
+:root{--bg:#080b11;--p:#0e1420;--l:#1d2736;--i:#d6e0ec;--d:#7b8a9e;--a:#4cc2ff;--g:#5bd98a;--r:#ff7b6b;--w:#ffb648}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#14243b,transparent 60%),var(--bg);color:var(--i);
 font:15px/1.55 ui-monospace,Menlo,Consolas,monospace}
 main{max-width:900px;margin:0 auto;padding:22px 18px 40px}
-h1{font-size:19px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--a)}
+h1{font-size:19px;margin:0 0 4px}
+h2{font-size:14px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--a)}
+h2:first-of-type{margin-top:0}
 p{color:var(--d);margin:6px 0}
 section{border:1px solid var(--l);background:var(--p);border-radius:12px;padding:18px;margin-bottom:14px}
 input{width:100%;background:#0a111b;border:1px solid var(--l);border-radius:8px;color:var(--i);font:inherit;padding:10px}
@@ -20,66 +24,267 @@ a.btn{display:inline-block;padding:10px 16px;border:1px solid var(--l);border-ra
 .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 label{display:block;font-size:12px;color:var(--d);margin:14px 0 5px}
 code{background:#0a111b;border:1px solid var(--l);border-radius:4px;padding:1px 5px;color:#ffb648;font-size:13px}
-ol{padding-left:20px;color:var(--d)}ol li{margin:7px 0}b{color:var(--i)}
-.sm{font-size:13px}.bm{display:inline-block;margin-top:8px;padding:9px 16px;border-radius:8px;background:linear-gradient(145deg,#2fa8e8,#0a6fbd);color:#fff;font-weight:600;cursor:grab}
-</style></head><body><main>
+ol,ul{padding-left:20px;color:var(--d);margin:8px 0}
+li{margin:7px 0}
+b{color:var(--i)}
+.sm{font-size:13px}
+#state,#state2{min-height:1.5em}
+.ok{color:var(--g)}
+.bad{color:var(--r)}
+.warn{color:var(--w)}
+.bm{display:inline-block;margin-top:8px;padding:9px 16px;border-radius:8px;background:linear-gradient(145deg,#2fa8e8,#0a6fbd);color:#fff;font-weight:600;cursor:grab;text-decoration:none}
+.bm:hover{filter:brightness(1.1)}
+.foot{color:#5b6b80;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body><main>
+
 <h1>Cloud PC</h1>
-<p>A real Windows 10 machine in a browser tab &mdash; GitHub Codespaces, <b>120 free hours a month</b>. Nothing to install.</p>
+<p>A real Windows 10 machine in a browser tab &mdash; a GitHub Codespace running Windows under QEMU. Nothing to install.</p>
 
 <section>
-<h2>1 &middot; Create the machine</h2>
-<label>Your GitHub repo (owner/name)</label>
-<input id="repo" placeholder="yourname/cloud-pc" autocomplete="off">
-<div class="row"><button class="p" id="create">Create my Codespace</button>
-<button id="launch">Launch Windows</button></div>
-<p class="sm">Pick a machine type with <b>nested virtualization</b> (4 cores / 16 GB) &mdash; without it Windows installs unaccelerated and takes far longer. Let it install (30&ndash;90 min), then in the <b>PORTS</b> panel right-click <code>8006</code> &rarr; <b>Port Visibility</b> &rarr; <b>Public</b>.</p>
+<h2>1 &middot; Put the files in a repo</h2>
+<p class="sm">Windows boots from the devcontainer, so your repository must contain these two files at the root, exactly as shown in this project:</p>
+<ul class="sm">
+<li><code>.devcontainer/devcontainer.json</code></li>
+<li><code>start-windows.sh</code></li>
+</ul>
+<div class="row">
+<a class="btn" href="https://github.com/new" target="_blank" rel="noopener">New GitHub repo</a>
+</div>
+<p class="sm" id="state2">&nbsp;</p>
 </section>
 
 <section>
-<h2>2 &middot; Point the button at it</h2>
-<label>Codespace URL (port 8006)</label>
-<input id="url" placeholder="https://your-space-8006.app.github.dev" autocomplete="off">
-<div class="row"><button id="save">Save</button><button id="test">Test</button><button id="newtab">Open in new tab</button></div>
+<h2>2 &middot; Create the machine</h2>
+<label for="repo">Your GitHub repo (owner/name)</label>
+<input id="repo" placeholder="yourname/cloud-pc" autocomplete="off" spellcheck="false">
+<div class="row"><button class="p" id="create">Create my Codespace</button>
+<button id="launch">Launch Windows</button></div>
+<p class="sm">The devcontainer asks for a <b>4 core / 16&nbsp;GB</b> machine and enables nested virtualization where the host offers it &mdash; without it Windows installs unaccelerated and takes far longer. Let it install (30&ndash;90&nbsp;min), then in the <b>PORTS</b> panel right-click <code>8006</code> &rarr; <b>Port Visibility</b> &rarr; <b>Public</b>.</p>
+</section>
+
+<section>
+<h2>3 &middot; Point the button at it</h2>
+<label for="url">Codespace URL (port 8006)</label>
+<input id="url" placeholder="https://your-space-8006.app.github.dev" autocomplete="off" spellcheck="false">
+<div class="row"><button class="p" id="save">Save</button><button id="test">Test</button><button id="newtab">Open in new tab</button></div>
 <p class="sm" id="state">Nothing saved yet.</p>
+
 <h2>Open it in any tab</h2>
 <p class="sm">Drag this onto your bookmarks bar. Click it in any tab &mdash; even a blank one &mdash; and that tab becomes the Windows desktop.</p>
-<a class="bm" id="bmk" draggable="true" href="#">Windows PC</a>
+<a class="bm" id="bmk" draggable="true" href="#" title="Drag me to your bookmarks bar">Windows PC</a>
 <div class="row"><button id="copybm">Copy bookmarklet code</button></div>
 </section>
 
 <section>
 <h2>Good to know</h2>
-<p class="sm">Windows login is <code>admin</code> with a password printed in the Codespace terminal and saved in <code>~/windows-password.txt</code>. A <b>public</b> port means anyone with the URL can reach the desktop &mdash; keep the password and set the port back to <b>Private</b> when done. <b>Code &rarr; Stop Codespace</b> when you finish, so your hours stop burning. The disk lives on the Codespace's persistent volume.</p>
+<p class="sm">Windows login is <code>admin</code> with a password printed in the Codespace terminal and saved in <code>~/windows-password.txt</code>. A <b>public</b> port means anyone with the URL can reach the desktop &mdash; keep the password and set the port back to <b>Private</b> when done. <b>Code &rarr; Stop Codespace</b> when you finish, so your free usage hours stop burning (GitHub counts them in <b>core-hours</b>, so a 4-core machine burns them twice as fast as a 2-core one &mdash; check the billing page for your exact allowance). The disk lives on the Codespace's persistent volume, so Windows survives a stop/start.</p>
 </section>
 
+<p class="foot">Everything on this page is stored in this browser only (localStorage). No server, no tracking.</p>
+
+</main>
+
 <script>
-(function(){
-var $=function(i){return document.getElementById(i)},K="cpc.url",R="cpc.repo";
-function nrm(v){v=(v||"").trim();if(!v)return "";if(!/^https?:\\/\\//i.test(v))v="https://"+v;return v.replace(/\\/+$/,"")}
-function get(){try{return nrm(localStorage.getItem(K))}catch(e){return ""}}
-function put(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
-function st(t,c){var e=$("state");e.innerHTML=t;e.style.color=c||""}
-function repo(){var t=($("repo").value||"").trim();if(t)return t;try{return (localStorage.getItem(R)||"").trim()}catch(e){return ""}}
-function bmk(){var u=get(),b=$("bmk");b.href=u?"javascript:(function(){location.href='"+u+"';})()":"#"}
-$("save").onclick=function(){var v=nrm($("url").value);if(!v){st("Paste the port 8006 URL first.",0);return}
-if(put(K,v)){$("url").value=v;st("Saved. <b>Launch Windows</b> now opens it in this tab.",1)}else st("Could not save (private window?).",0);bmk()};
-$("url").onkeydown=function(e){if(e.key==="Enter")$("save").click()};
-$("launch").onclick=function(){var u=get()||nrm($("url").value);if(!u){st("No URL yet - finish step 1 first.",0);return}location.href=u};
-$("newtab").onclick=function(){var u=get()||nrm($("url").value);if(!u){st("No URL yet.",0);return}window.open(u,"_blank","noopener")};
-$("test").onclick=function(){var u=get()||nrm($("url").value);if(!u){st("Nothing to test.",0);return}st("Testing...");
-var done=false,t=setTimeout(function(){if(!done){done=1;st("No answer - is the Codespace running and the port public?",0)}},9000);
-fetch(u,{mode:"no-cors",cache:"no-store"}).then(function(){if(!done){done=1;clearTimeout(t);st("Reachable - your Windows machine is answering.",1)}})
-.catch(function(){if(!done){done=1;clearTimeout(t);st("Not reachable yet. Check the Codespace is running and port 8006 is Public.",0)}})};
-$("copybm").onclick=function(){var u=get();if(!u){st("Save your URL first, then copy the bookmarklet.",0);return}
-var c="javascript:(function(){location.href='"+u+"';})()";
-if(navigator.clipboard)navigator.clipboard.writeText(c).then(function(){st("Copied. Right-click the bookmarks bar -> Add bookmark -> paste as the URL.",1)});
-else window.prompt("Copy this bookmarklet:",c)};
-$("create").onclick=function(){var r=repo();if(!r){var v=window.prompt("Your GitHub repo (owner/name):","");if(!v)return;r=v.trim();put(R,r);$("repo").value=r}
-window.open("https://github.com/codespaces/new?quickstart=1&repo="+encodeURIComponent(r),"_blank","noopener")};
-$("repo").onchange=function(){put(R,$("repo").value.trim())};
-var h=location.hostname;
-if(h.indexOf(".github.io")>-1){var u2=h.split(".github.io")[0],p=location.pathname.replace(/^\\/+|\\/+$/g,"");$("repo").value=p?u2+"/"+p:u2+"/"+u2+".github.io";put(R,$("repo").value)}
-else{try{$("repo").value=(localStorage.getItem(R)||"")}catch(e){}}
-var s=get();if(s){$("url").value=s;st("Saved URL loaded from this browser.",1)}bmk();
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var K = 'cpc.url', R = 'cpc.repo';
+
+  /* ---------------- helpers ---------------- */
+  function mem(k, v) {
+    try {
+      if (arguments.length === 1) return localStorage.getItem(k);
+      localStorage.setItem(k, v);
+      return true;
+    } catch (e) {
+      return arguments.length === 1 ? '' : false;
+    }
+  }
+
+  function nrm(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    return v.replace(/\/+$/, '');
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function escJs(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]+/g, '');
+  }
+
+  function bookmarklet(u) {
+    return "javascript:(function(){location.href='" + escJs(u) + "';void 0})()";
+  }
+
+  function paint(el, msg, kind) {
+    el.className = 'sm' + (kind ? ' ' + kind : '');
+    el.innerHTML = msg;
+  }
+  function st(msg, kind) { paint($('state'), msg, kind); }
+  function st2(msg, kind) { paint($('state2'), msg, kind); }
+
+  /* ---------------- urls ---------------- */
+  function get() { return nrm(mem(K) || ''); }
+  function currentUrl() { return get() || nrm($('url').value); }
+
+  function saveUrl(raw) {
+    var v = nrm(raw);
+    if (!v) return false;
+    mem(K, v);
+    $('url').value = v;
+    return true;
+  }
+
+  function repoNorm(t) {
+    t = (t || '').trim();
+    t = t.replace(/^https?:\/\/(www\.)?github\.com\//i, '');
+    t = t.replace(/\.git$/i, '');
+    t = t.replace(/\/+$/, '');
+    return t;
+  }
+  function repoVal() {
+    return repoNorm($('repo').value) || repoNorm(mem(R) || '');
+  }
+
+  function refreshBmk() {
+    var u = currentUrl(), b = $('bmk');
+    if (u) {
+      b.href = bookmarklet(u);
+      b.title = 'Drag me to your bookmarks bar — click it in any tab to open your Windows desktop';
+    } else {
+      b.href = "javascript:alert('Set your Cloud PC URL on the Cloud PC page first.');void 0";
+      b.title = 'Save your Codespace URL first';
+    }
+  }
+
+  /* ---------------- step 2 ---------------- */
+  $('create').onclick = function () {
+    var r = repoVal();
+    if (!r) {
+      r = repoNorm(window.prompt('Your GitHub repo (owner/name):', '') || '');
+      if (!r || r.indexOf('/') === -1) { st2('A repo looks like <b>owner/name</b>.', 'bad'); return; }
+      $('repo').value = r;
+    }
+    mem(R, r);
+    var w = window.open('https://github.com/codespaces/new?repo=' + encodeURIComponent(r), '_blank', 'noopener');
+    if (!w) { st2('Your browser blocked the new tab — allow pop-ups for this page and try again.', 'bad'); return; }
+    st2('Opening GitHub for <b>' + esc(r) + '</b>. Make sure that repo contains <code>.devcontainer/devcontainer.json</code> and <code>start-windows.sh</code>, then create the Codespace.', 'warn');
+  };
+
+  $('repo').addEventListener('input', function () { mem(R, $('repo').value.trim()); });
+  $('repo').addEventListener('change', function () { mem(R, $('repo').value.trim()); });
+
+  $('launch').onclick = function () {
+    var u = currentUrl();
+    if (!u) { st('No URL yet — save your Codespace URL first.', 'bad'); $('url').focus(); return; }
+    location.href = u;
+  };
+
+  /* ---------------- step 3 ---------------- */
+  $('save').onclick = function () {
+    if (!nrm($('url').value)) {
+      st('Paste the port 8006 URL first, e.g. <code>https://your-space-8006.app.github.dev</code>', 'bad');
+      $('url').focus();
+      return;
+    }
+    if (!saveUrl($('url').value)) { st('Could not save (private window?).', 'bad'); return; }
+    st('Saved. <b>Launch Windows</b> and the bookmarklet now use this URL.', 'ok');
+    refreshBmk();
+  };
+
+  $('url').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); $('save').click(); }
+  });
+  $('url').addEventListener('input', refreshBmk);
+
+  $('newtab').onclick = function () {
+    var u = currentUrl();
+    if (!u) { st('Nothing to open yet.', 'bad'); return; }
+    window.open(u, '_blank', 'noopener');
+  };
+
+  $('test').onclick = function () {
+    var u = currentUrl();
+    if (!u) { st('Nothing to test yet — paste your Codespace URL first.', 'bad'); return; }
+
+    var done = false;
+    function finish(msg, kind) { if (done) return; done = true; clearTimeout(t); st(msg, kind); }
+    var t = setTimeout(function () {
+      finish('No answer after 10 s — is the Codespace running and port 8006 set to <b>Public</b>?', 'bad');
+    }, 10000);
+
+    st('Testing <code>' + esc(u) + '</code> …', 'warn');
+
+    var sep = u.indexOf('?') > -1 ? '&' : '?';
+    fetch(u + sep + '_cpc=' + Date.now(), { mode: 'no-cors', cache: 'no-store', redirect: 'manual' })
+      .then(function (res) {
+        if (res && res.type === 'opaqueredirect') {
+          finish('That URL redirects away — the port is most likely still <b>Private</b>. Right-click <code>8006</code> in PORTS → <b>Port Visibility → Public</b>, then test again.', 'bad');
+        } else {
+          finish('The host answered. If the desktop does not appear when you open it, the port is still <b>Private</b>.', 'ok');
+        }
+      })
+      .catch(function () {
+        finish('Not reachable. Check the Codespace is running and port 8006 is <b>Public</b>.', 'bad');
+      });
+  };
+
+  $('copybm').onclick = function () {
+    var u = currentUrl();
+    if (!u) { st('Save your Codespace URL first, then copy the bookmarklet.', 'bad'); return; }
+    var c = bookmarklet(u);
+
+    function legacy(text, ok) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      document.body.removeChild(ta);
+      if (copied) ok(); else window.prompt('Copy this bookmarklet:', text);
+    }
+    function done() {
+      st('Copied. Bookmarks bar → right-click → <b>Add bookmark</b> → paste this as the URL.', 'ok');
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(c).then(done, function () { legacy(c, done); });
+    } else {
+      legacy(c, done);
+    }
+  };
+
+  /* ---------------- boot ---------------- */
+  var h = location.hostname;
+  if (/\.github\.io$/i.test(h)) {
+    var owner = h.split('.')[0];
+    var path = location.pathname.replace(/^\/+|\/+$/g, '');
+    var guess = path ? owner + '/' + path : owner + '/' + owner + '.github.io';
+    $('repo').value = guess;
+    mem(R, guess);
+    st2('Repo guessed from this page: <b>' + esc(guess) + '</b> — change it if that is wrong.', 'warn');
+  } else {
+    $('repo').value = mem(R) || '';
+  }
+
+  var s = get();
+  if (s) {
+    $('url').value = s;
+    st('Saved URL loaded from this browser.', 'ok');
+  }
+  refreshBmk();
 })();
-</script></main></body></html>
+</script>
+</body></html>
