@@ -1,6 +1,11 @@
 {
   "name": "Windows Cloud PC (real Windows 10)",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {
       "version": "latest",
@@ -14,15 +19,14 @@
     },
     "8006": {
       "label": "Windows desktop (browser client)",
-      "onAutoForward": "openBrowser"
+      "onAutoForward": "openBrowser",
+      "protocol": "https"
     }
   },
   "postCreateCommand": "bash ./start-windows.sh",
   "customizations": {
     "vscode": {
-      "extensions": [
-        "ms-azuretools.vscode-docker"
-      ]
+      "extensions": ["ms-azuretools.vscode-docker"]
     }
   }
 }
