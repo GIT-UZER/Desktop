@@ -20,7 +20,7 @@
     "8006": {
       "label": "Windows desktop (browser client)",
       "onAutoForward": "openBrowser",
-      "protocol": "https"
+      "protocol": "http"
     }
   },
   "postCreateCommand": "bash ./start-windows.sh",
