@@ -68,7 +68,7 @@ b{color:var(--i)}
 <h2>3 &middot; Point the button at it</h2>
 <label for="url">Codespace URL (port 8006)</label>
 <input id="url" placeholder="https://your-space-8006.app.github.dev" autocomplete="off" spellcheck="false">
-<div class="row"><button class="p" id="save">Save</button><button id="test">Test</button><button id="newtab">Open in new tab</button></div>
+<div class="row"><button class="p" id="save">Save</button><button id="test">Test</button><button id="newtab">Open in new tab</button><button id="blank">Open in about:blank</button></div>
 <p class="sm" id="state">Nothing saved yet.</p>
 
 <h2>Open it in any tab</h2>
@@ -210,6 +210,21 @@ b{color:var(--i)}
     var u = currentUrl();
     if (!u) { st('Nothing to open yet.', 'bad'); return; }
     window.open(u, '_blank', 'noopener');
+  };
+
+  /* Open this page inside an about:blank tab (the address bar shows "about:blank").
+     No 'noopener' here: we need the returned window handle to fill it in. */
+  $('blank').onclick = function () {
+    var w = window.open('about:blank', '_blank');
+    if (!w) { st('Your browser blocked the new tab — allow pop-ups for this page and try again.', 'bad'); return; }
+    var d = w.document;
+    d.title = document.title;
+    d.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:#080b11';
+    var f = d.createElement('iframe');
+    f.src = location.href;
+    f.style.cssText = 'border:0;width:100%;height:100%';
+    f.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write');
+    d.body.appendChild(f);
   };
 
   $('test').onclick = function () {
